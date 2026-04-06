@@ -1,0 +1,71 @@
+<%-- 
+    Document   : ProcessItemsToCart
+    Created on : Mar 18, 2026, 10:00:05 PM
+    Author     : user
+--%>
+
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <title>Add to Cart JSP Page</title>
+    </head>
+    <body>
+        <h1>Add to Cart jsp process!</h1>
+
+
+
+<%--
+// Example Java code within a Servlet (or a JSP scriptlet, though Servlets are preferred for logic)
+HttpSession session = request.getSession(true);
+ArrayList<Product> cart = (ArrayList<Product>) session.getAttribute("cart");
+
+if (cart == null) {
+    cart = new ArrayList<>();
+    session.setAttribute("cart", cart);
+}
+
+// Add items to the cart as needed...
+// cart.add(new Product(id, name, price));
+--%>
+
+
+<%@ page import="java.util.*, mypack.CheckoutServlet" %>
+
+
+
+@WebServlet("/AddToCartServlet3")
+
+public class AddToCartServlet3 extends HttpServlet {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
+            throws ServletException, IOException {
+        
+        // Get or create session
+        HttpSession session = request.getSession(true);
+        
+        // Get cart from session (or create a new one)
+        List<String> cart = (List<String>) session.getAttribute("cart");
+        if (cart == null) {
+            cart = new ArrayList<>();
+            session.setAttribute("cart", cart);
+        }
+        
+        // Get product details from request
+        String productId = request.getParameter("id");
+        String productName = request.getParameter("name");
+        String productPrice = request.getParameter("price");
+        
+        // Add item
+        cart.add(productId);
+        cart.add(productName);
+        cart.add(productPrice);
+        
+        
+        // Redirect back to shop
+        response.sendRedirect("productlist.html");
+    }
+}
+
+    </body>
+</html>

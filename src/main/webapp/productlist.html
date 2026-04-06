@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Html.html to edit this template
+
+    Group:     Group 6 CGS4754
+    Date:       2-23-26
+    
+    Authors:              FIU ID    
+    Edward Shaffer        6451221
+    Courtney Lake         5161306
+    Giovanni RuizManrique 6527444  
+    Kayla Rojas           6336638
+   
+
+
+
+
+
+Project 1
+
+Tasks to Do
+
+Product List (like a list to add to cart ) with links
+    Add to cart
+    Remove from cart ????
+
+View Shopping Cart (contents of items added to cart)
+    add
+    remove
+    change quantity
+Checkout Form
+    Collect user info
+Place Order
+    
+Display Order Status
+    Order number
+    Tracking Number
+    Items Ordered ???
+    Prices - Calculations ???  if needed
+
+Login/Out Clear
+
+
+        //  Copied from assignment 2 for reference
+        // Step 2: Create table if it does not exist
+        String createTable = "CREATE TABLE IF NOT EXISTS " + DB_TABLE + " ("
+                + "id            INT          NOT NULL AUTO_INCREMENT, "
+                + "fullName      VARCHAR(100), "
+                + "email         VARCHAR(100) UNIQUE, "              
+                + "phone         VARCHAR(20), "
+                + "age           INT, "
+                + "gender        VARCHAR(10), "
+                + "qualification VARCHAR(50), "
+                + "employment    VARCHAR(50), "
+                + "skills        VARCHAR(255), "
+                + "proficiency   INT, "
+                + "comments      TEXT, "
+                + "resume        VARCHAR(255), "
+                + "PRIMARY KEY (id))";
+
+
+
+
+Database/Scheme
+  shoppping
+
+    Table
+        products
+            id                              + "id            INT          NOT NULL AUTO_INCREMENT, "
+            name                            + "productName      VARCHAR(100), "
+            price                           + "price         INT, "    need decimal and 2 digit price
+            description                     + "description   VARCHAR(50), "
+            image                           + "image         BLOB, "
+                                            + "PRIMARY KEY (id))";
+
+        orders
+            orderid                         + "id            INT          NOT NULL AUTO_INCREMENT, "
+            order status                    + "orderStatus   VARCHAR(50), "
+
+            tracking # unique or random     + "trackingNumber    VARCHAR(50), "
+            links to products db for products
+                product name
+                qty ordered                 + "quantityOrdered   VARCHAR(50), "
+                calculations ??  or not needed ?
+
+            login method
+            customer name                   + "fullName      VARCHAR(100), "
+            customer password ?             + "loginPassword VARCHAR(50), "
+            email                           + "email         VARCHAR(100) UNIQUE, "
+            shipping address                + "address       VARCHAR(50), "
+                                            + "PRIMARY KEY (orderid))";
+        
+
+to be edited - adjusted
+
+CREATE TABLE Products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL
+);
+
+CREATE TABLE Orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(255) NOT NULL,
+    order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE OrderItems (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    price_at_purchase DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES Products(product_id)
+);
+
+
+other possible SQL scripts
+
+
+------------------------------------------------------
+CREATE DATABASE project_shopping;
+USE project_shopping;
+
+CREATE TABLE products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL,
+    product_price DECIMAL(10, 2) NOT NULL,
+    product_description VARCHAR(100) NOT NULL,
+    product_image LONGBLOB,
+    product_quantity INT
+);
+    
+-- Main order table
+CREATE TABLE orders (
+    order_id VARCHAR(100) PRIMARY KEY,
+    order_status VARCHAR(100) NOT NULL,  
+    order_name VARCHAR(100) NOT NULL,
+    order_email VARCHAR(100) NOT NULL,
+    order_address VARCHAR(100) NOT NULL,
+    order_total_amount DECIMAL(10, 2),
+    order_tracking VARCHAR(255) UNIQUE
+);
+
+-- Items inside each order
+CREATE TABLE order_items (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id VARCHAR(100),
+    product_id INT,
+    product_quantity INT,
+    product_price DECIMAL(10, 2),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+
+order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+
+
+
+
+
+-->
+<html>
+    <head>
+        <title>Prepare to Start Order</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" type="text/css" href="stylesheet/style.css">
+
+        <style>
+            .page-title {
+                text-align: center;
+                font-size: 26px;
+                font-weight: bold;
+                color: #3a3a3a;
+                margin: 10px 0 18px 0;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #e6e6e6;
+            }
+
+            .content-wrapper {
+                width: 70%;
+                min-width: 320px;
+                max-width: 900px;
+                margin: 40px auto;
+                background: #fff;
+                padding: 24px 28px;
+                border-radius: 12px;
+                box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            }
+
+            .intro-text {
+                text-align: center;
+                color: #666;
+                font-size: 15px;
+                margin-bottom: 24px;
+            }
+
+            .action-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .action-card {
+                background: #ffffff;
+                border: 1px solid #d9dee3;
+                border-radius: 12px;
+                padding: 22px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+                text-align: center;
+            }
+
+            .action-title {
+                font-size: 18px;
+                font-weight: bold;
+                color: #2e6b3f;
+                margin-bottom: 8px;
+            }
+
+            .action-description {
+                font-size: 14px;
+                color: #666;
+                margin-bottom: 16px;
+                line-height: 1.5;
+            }
+
+            .form-inline {
+                margin: 0;
+                padding: 0;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+
+            .btn-edit {
+                background: #2e6b3f;
+                color: #fff;
+                font-weight: bold;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 28px;
+                font-size: 15px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-block;
+            }
+
+            .btn-edit:hover {
+                background: #1e5c35;
+            }
+
+            .btn-new {
+                background: #6c757d;
+                color: #fff;
+                font-weight: bold;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 28px;
+                font-size: 15px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-block;
+            }
+
+            .btn-new:hover {
+                background: #495057;
+            }
+
+            @media (max-width: 768px) {
+                .content-wrapper {
+                    width: 92%;
+                    padding: 18px 16px;
+                }
+
+                .action-card {
+                    padding: 18px 14px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="content-wrapper">
+            <div class="page-title">Prepare to Start Order</div>
+            <div class="intro-text">
+                Choose an option below to begin.
+            </div>
+
+            <div class="action-grid">
+
+                <!-- LOGIN -->
+                <div class="action-card">
+                    <div class="action-title">Customer Login</div>
+                    <div class="action-description">
+                        Sign in to continue your session and access checkout.
+                    </div>
+                    <form class="form-inline" action="Login" method="Post">
+                        <button class="btn-new" type="submit">Log In</button>
+                    </form>
+                </div>
+
+                <!-- START ORDER -->
+                <div class="action-card">
+                    <div class="action-title">Start New Order</div>
+                    <div class="action-description">
+                        Browse products and add items to your cart.
+                    </div>
+                    <form class="form-inline" action="ProductServlet" method="Post">
+                        <button class="btn-edit" type="submit">Start Shopping</button>
+                    </form>
+                </div>
+
+                <!-- VIEW CART -->
+                <div class="action-card">
+                    <div class="action-title">View Cart</div>
+                    <div class="action-description">
+                        Review or update items before checkout.
+                    </div>
+                    <a class="btn-new" href="ViewCart.jsp">Open Cart</a>
+                </div>
+
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,378 @@
+<%-- 
+    Document   : Order Confirmation
+    Created on : Mar 18, 2026, 7:16:31 PM
+
+    Author     : Group 6 CGS4854
+
+    Authors:              FIU ID
+    Edward Shaffer        6451221
+    Courtney Lake         5161306
+    Giovanni RuizManrique 6527444
+    Kayla Rojas           6336638
+
+    Project 1
+
+
+Displays an editable form pre-filled with user data from SurveyBean.
+    Submits updated data via POST to EditSurveyServlet for modification.
+
+  
+--%>
+
+
+
+
+
+<%@page import="mypack.CartItemBean"%>
+<%@page import="mypack.ShoppingCartBean"%>
+<%@page language="java" contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="mypack.CheckoutServlet"%>
+<%@page import="mypack.CartDatabaseObject"%>
+
+
+<%-- Bind the bean from request scope set by EditSurveyServlet --%>
+<jsp:useBean id="checkout" class="mypack.CheckoutServlet" scope="session" />
+
+
+<%--
+    // Read skills string once for use in checkbox checks below
+    String storedSkills = checkout.getTechnicalskills();
+    if (storedSkills == null) storedSkills = "";
+--%>
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Completed Order</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" type="text/css" href="stylesheet/style.css">
+        <style>
+            .edit-notice {
+                background: #fff3cd;
+                color: #856404;
+                border: 1px solid #ffeeba;
+                border-radius: 8px;
+                padding: 10px 18px;
+                margin: 12px 0;
+                font-size: 14px;
+                text-align: center;
+            }
+            .btn-edit {
+                background: #2e6b3f;
+                color: #fff;
+                font-weight: bold;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 28px;
+                font-size: 15px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-block;
+            }
+            
+            .btn-edit:hover { background: #1e5c35; }
+        
+            .btn-new {
+                background: #6c757d;
+                color: #fff;
+                font-weight: bold;
+                border: none;
+                border-radius: 10px;
+                padding: 12px 28px;
+                font-size: 15px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-block;
+                margin-left: 14px;
+            }
+        
+            .btn-new:hover { background: #495057; }
+        
+        .cart-container {
+            display: flex; /* Horizontal alignment */
+            gap: 20px;
+            list-style-type: none;
+            padding: 0;
+        }
+        .cart-item {
+            border: 1px solid #ccc;
+            padding: 10px;
+            background-color: #f9f9f9;
+        }
+        th, td {
+         padding-right: 70px;
+        }
+        tr {
+         padding-right: 70px;
+         align-content center: 
+        }
+        
+        
+        
+        </style>
+    </head>
+
+<%--
+        //    CheckoutServlet checkout = (CheckoutServlet) request.getAttribute("cart");
+    
+        // Get or create session
+        //    HttpSession sessioncheckout = request.getSession(true);
+
+        //HttpSession sessioncheckout = request.getSession();
+--%>
+
+    <body>
+
+<%@ page import="java.util.List" %>
+        
+<%
+        //retrieve session data from object
+        session = request.getSession(false);
+        
+        String fullname       = (String) session.getAttribute("fullname");
+        String email          = (String) session.getAttribute("email");
+        String address        = (String) session.getAttribute("address");
+        
+        String order_id       = (String) session.getAttribute("order_id");
+        String order_tracking = (String) session.getAttribute("order_tracking");
+        String order_status   = (String) session.getAttribute("order_status");
+        
+        //List<CheckoutServlet> cart = (List<CheckoutServlet>) session.getAttribute("cart");
+
+
+
+
+
+%>
+
+        <%-- actionType=update tells EditSurveyServlet.doPost this is the edit form submission --%>
+        <form action="EditOrder" method="POST">
+
+            <input type="hidden" name="actionType" value="update">
+
+            
+            <%-- Pass email as hidden so servlet knows which record to update --%>
+<%--            <input type="hidden" name="email" value="${beansurvey.email}">
+--%>
+            <header>Completed Order Results</header>
+
+<%--
+            <div class="edit-notice">
+                Editing record for: <strong>${beansurvey.email}</strong>
+            </div>
+--%>
+
+
+            <%-- 
+                 Collect Order Details
+             --%>
+            <fieldset>
+                <legend>Customer Information</legend>
+
+                <label>Customer Name:
+                    <input type="text" 
+                           name="fullname"
+                           value = "<%= fullname %>";
+                    <%--       value = checkout.getAttribute("fullname")  --%>
+                    <%--       value="${beansurvey.fullname}"   
+                               pattern="[A-Za-z\s]+" required>  --%>
+                </label>
+                <br>
+
+                <%-- 
+                    Customer Email  
+                --%>
+                <label>Email Address:
+                    <input type="email" 
+                           name="email"
+                           value = "<%= email %>";
+                    <%--       value = sessioncheckout.getAttribute("email")  --%>
+                    <%--       value="${beansurvey.email}"
+                           required>  --%>
+                        <%--   style="background:#f0f0f0; color:#666;">   --%>
+                </label>
+                <br>
+
+                <%-- 
+                    Shipping Address  
+                --%>
+                <label>Shipping Address:
+                    <input type="text"
+                           name="address"
+                           value = "<%= address %>";
+                    <%--       value = sessioncheckout.getAttribute("address")  --%>
+                    <%--       value="${beansurvey.address}"
+                           required>    --%>
+                    <%--       style="background:#f0f0f0; color:#666;">    --%>
+                </label>
+                <br>
+            </fieldset>
+            
+            <fieldset>
+                <legend>Order Specific Details</legend>
+
+                <label>Order Number:
+                    <input type="text"
+                           name="order_id"
+                           value = "<%= order_id %>";
+                    <%--       value="${beansurvey.address}"
+                           required>    --%>
+                    <%--       style="background:#f0f0f0; color:#666;">    --%>
+                </label>
+                <br>
+
+                <label>Order Status:
+                    <input type="text"
+                           name="order_status"
+                           value = "<%= order_status %>";
+                    <%--       value="${beansurvey.address}"
+                           required>    --%>
+                    <%--       style="background:#f0f0f0; color:#666;">    --%>
+                </label>
+                <br>
+    
+                <label>Order Tracking Number:
+                    <input type="text"
+                           name="order_tracking_number"
+                           value = "<%= order_tracking %>";
+                    <%--       value="${beansurvey.address}"
+                           required>    --%>
+                    <%--       style="background:#f0f0f0; color:#666;">    --%>
+                </label>
+                <br>
+    
+                
+                
+                
+                
+               <fieldset>
+                <legend>Completed Order Product List</legend>
+
+                        <%@ page import="java.util.List" %>
+         
+                        
+                        
+                        
+    <%--                    <h2>Your Order First Try</h2>
+                   
+                    <div class ="cart-container">
+                         <%
+                            List<String> cart = (List<String>) session.getAttribute("cart");
+                            if (cart != null) {
+                                for (String item : cart) {
+                                    out.println(item + "<br>");
+                                }
+                            }
+                        %>
+                    </div>
+    --%>
+
+                   <table>
+                    <tr>
+                        <th>Product Id</th>
+                        <th>Product Name</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        
+                    </tr>
+                    <br>
+                    
+                    <% 
+                        ShoppingCartBean cart = (ShoppingCartBean) session.getAttribute("shoppingCart");
+                        if (cart == null || cart.getItems().isEmpty()) {
+                            out.println("<p>Your cart is empty.</p>");
+                        } else {
+                    
+                            for (CartItemBean item : cart.getItems()) {
+                        %>
+                       
+                            
+                            <tr>
+                            <td><%= item.getProductId() %></td>
+                            <td><%= item.getProductName() %></td>
+                            <td><%= item.getProductPrice() %></td> 
+                            <td><%= item.getQuantity() %></td>
+                            
+                            <br>
+        <%--                    
+                                <td>
+
+                                        
+                                        <input type="number" name="quantity" value= "<%= item.getQuantity() %>" min="0">
+                                        <input type="hidden" name="productId" value= "<%= item.getProductId() %>" >
+                                        <input type="hidden" name="qty_<%= item.getProductId() %>" value= "<%= item.getQuantity() %>" 
+                                        <input type="hidden" name="productName" value= "<%= item.getProductName() %>" >
+                                        
+                                </td>
+                                <td><button type="submit">Update</button></td>
+        --%>                    
+                            </tr>
+                                            
+                            <% 
+                        }
+                    %>
+                </table>
+            <% 
+                }
+            %>
+
+    
+    
+    
+                </fieldset>
+<%--
+
+                        <h2>Your Order Second Try</h2>
+                        
+                            //List<String> cart = (List<String>) session.getAttribute("cart");
+                            
+                        <% if (cart != null && !cart.isEmpty()) {
+                        for (CheckoutServlet item : cart) { %>
+              
+                                out.println(<%= item.getproductId() %> + " " + <%= item.getproductName() %> + " " + <%= item.getproductPrice() %> + "<br>");
+                             <%  }
+                        } else { %>
+                             out.println("Your cart is empty.";
+                        <% } %>
+--%>                        
+
+                        
+                        
+                        
+                                        
+            <footer>
+                <p>
+                    <a class="btn-new" href="productlist.html">Add More Items</a>
+        
+                    <input type="submit" value="Place Order">
+                
+                    <input type="submit" value="Login">
+                
+                    <form action="Logout" method="Post">
+                    <button class="btn-new" type="submit">Clear Session / Logout</button>
+                    </form>
+                    
+                <button class="btn-new" type="button" onclick="sessionStorage.clear()">Clear Browser Session Data</button>
+                
+                </p>
+                
+
+
+            </footer>
+
+        </form>
+
+        <script>
+            const slider = document.getElementById("codingproficiency");
+            const output = document.getElementById("codingValue");
+            output.textContent = slider.value + "%";
+            slider.addEventListener("input", () => {
+                output.textContent = slider.value + "%";
+            });
+        </script>
+
+    </body>
+</html>
+
+

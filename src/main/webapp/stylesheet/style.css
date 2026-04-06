@@ -1,0 +1,198 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : Feb 21, 2026, 4:50:18 PM
+    
+    Author     : Group 6 CGS4854
+    
+    Authors:              FIU ID    
+    Edward Shaffer        6451221
+    Courtney Lake         5161306
+    Giovanni RuizManrique 6527444  
+    Kayla Rojas           6336638
+  
+
+Assignment 2
+    Tasks
+
+File Name: style.css
+
+Use the same design and specifications from Assignment 1.
+Light background, white form container, rounded corners, proper spacing.
+Green submit button with hover effect.
+Consistent font and responsive layout.
+
+
+*/
+body {
+    background: #f2f4f6;
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #2f2f2f;
+}
+
+form {
+    width: 60%;
+    min-width: 320px;
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 22px 26px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+header {
+    display: block;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #3a3a3a;
+    margin: 10px 0 18px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+fieldset{
+    border: 1px solid #d9dee3;
+    border-radius: 10px;
+    padding: 16px 16px 10px 16px;
+    margin: 14px 0;
+}
+
+legend{
+    font-weight: bold;
+    color: #2e6b3f;
+    padding: 0 8px;
+}
+
+label{
+    display: block;
+    font-weight: 600;
+    margin: 10px 0 6px 0;
+    line-height: 1.4;
+}
+
+/*
+p {
+    display: block;
+    font-weight: 600;
+    margin: 10px 0 6px 0;
+    line-height: 1.4;
+    background: #ffffff;
+    color: #2e6b3f;
+}
+*/
+
+
+input[type="hidden"],
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="file"],
+select,
+textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-top: 6px;
+    border: 1px solid #cfd6dd;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+textarea {
+    resize:vertical;
+    min-height: 90px;
+    padding-left: 6px;    
+    text-indent: 0;        
+    text-align: left;      
+}
+
+.radio-container {
+  display: flex;
+  gap: 15px; /* Adjust spacing */
+}
+
+form {
+    width: 60%;
+    min-width: 320px;
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 22px 26px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+input[type="range"] {
+    width: 100%;
+    margin-top: 10px;
+}
+
+input[type="radio"],
+input[type="checkbox"]{
+    width: auto;
+    margin-right: 8px;
+    transform: translateY(1px);   
+}
+
+fieldset label input[type="radio"] {
+    margin-left: 10px;
+}
+
+footer{
+    margin-top: 18px;
+    text-align: center;
+}
+
+input[type="submit"] {
+    background: #2e6b3f;
+    color: #ffffff;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin: 6px 8px;
+    font-size: 15px;
+    cursor: pointer;
+    min-width: 140px;
+}
+input[type="submit"]:hover {
+    background: #1e5c35;
+}
+input[type="reset"] {
+    background: #6c757d;
+    color: #ffffff;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin: 6px 8px;
+    font-size: 15px;
+    cursor: pointer;
+    min-width: 140px;
+}
+input[type="reset"]:hover {
+    background: #495057;
+}
+
+@media (max-width: 820px) {
+    form{
+        width: 92%;
+        padding: 18px 16px;
+    }
+    
+    
+    
+    td {
+        padding-right: 30px;  
+    }
+    
+    
+}

@@ -1,0 +1,341 @@
+/*
+ *   Author     : Group 6 CGS4854
+ *
+ *   Authors:            FIU ID
+ *   Edward Shaffer      6451221
+ *   Courtney Lake       5161306
+ *   Giovanni Manrique   6527444
+ *   Kayla Rojas         6336638
+ *
+ *   Project 1
+ *
+ *
+ *
+ */
+
+package temporary;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.Serializable;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpSession;
+
+import java.math.BigDecimal;
+import jakarta.validation.constraints.Digits;
+import java.util.ArrayList;
+import java.util.List;
+
+
+public class CartBean {
+ 
+     // Private fields - match all survey.html form fields
+
+    
+    private int         product_id;
+    private String      product_name;
+    private String      product_description;
+    @Digits(integer=10, fraction=2)
+    private BigDecimal  product_price;
+//    private int         product_quantity;
+    private String      product_image;
+    
+    private String      order_name;
+    private String      order_email;
+    private String      order_address;
+    
+    private int         order_id;
+    private String      order_status; 
+    private String      order_tracking;
+        
+    private String      cartitems;     // comma-separated string, matches VARCHAR(255) in DB
+    private int         quantity;
+
+
+    // Database connection constants
+    // Update DB_PASS to match your MySQL installation password
+
+    private static final String SERVER_URL          = "jdbc:mysql://localhost:3306/";
+    private static final String DB_NAME             = "project_shopping";
+    
+    private static final String DB_TABLE_PROUCTS    = "products";
+    private static final String DB_TABLE_ORDERS     = "orders";
+    private static final String DB_TABLE_ORDERITEMS = "order_items";
+    
+    private static final String DB_USER    = "root";
+    private static final String DB_PASS    = "mysql";   // <-- update if your password differs
+
+
+    // No-arg constructor required for JavaBean spec
+
+    public CartBean() {}
+
+
+    // Getters
+
+    public int        getProductId()            { return product_id; }
+    public String     getProductName()          { return product_name; }
+    public String     getProductDescription()   { return product_description; }
+    public BigDecimal getProductPrice()         { return product_price; }
+//    public int        getProductQuantity()      { return product_quantity; }
+    public String     getProductImage()         { return product_image; }
+    
+    public String     getOrderName()            { return order_name; }
+    public String     getOrderEmail()           { return order_email; }
+    public String     getOrderAddress()         { return order_address; }
+   
+    public int        getOrderId()              { return order_id; }
+    public String     getOrderStatus()          { return order_status; }
+    public String     getOrderTracking()        { return order_tracking; }
+
+    public String     getCartItems()            { return cartitems; }
+    public int        getQuantity()             { return quantity; }
+    
+    
+    
+    // -------------------------------------------------------
+    // Setters
+    // -------------------------------------------------------
+    public void setProductId(int product_id)                     { this.product_id = product_id; }
+    public void setProductName(String product_name)              { this.product_name = product_name; }
+    public void setProductDescription(String product_description){ this.product_description = product_description; }
+    public void setProductPrice(BigDecimal product_price)        { this.product_price = product_price; }
+    //public void setProductQuantity(int product_quantity)         { this.product_quantity = product_quantity; }
+    public void setProductImage(String product_image)            { this.product_image = product_image; }
+
+    public void setOrderName(String order_name)                  { this.order_name = order_name; }
+    public void setOrderEmail(String order_email)                { this.order_email = order_email; }
+    public void setOrderAddress(String order_address)            { this.order_address = order_address; }
+
+    public void setOrderId(int order_id)                         { this.order_id = order_id; }
+    public void setOrderStatus(String order_status)              { this.order_status = order_status; }
+
+    public void setCartItems(String cartitems)                   { this.cartitems = cartitems; }
+    public void setQuantity(int quantity)                        { this.quantity = quantity; }
+    
+    
+    
+    
+    
+    
+    
+    
+    // getConnection()
+    // Establishes and returns a connection to the MySQL server.
+
+    public Connection getConnection() throws SQLException {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC Driver not found.", e);
+        }
+        return DriverManager.getConnection(SERVER_URL, DB_USER, DB_PASS);
+    }
+
+   
+    // saveSurvey()
+    // Creates the database and table if they don't exist,
+    // then inserts a new survey record.
+    // Returns true on success, false on failure.
+ 
+    public boolean saveSurvey() throws ServletException, IOException {
+
+        PrintWriter out = new PrintWriter(System.out, true);
+
+        // Step 1: Create database if it does not exist
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            stmt.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DB_NAME);
+            out.println("saveSurvey: database created/verified.");
+
+        } catch (Exception e) {
+            System.err.println("saveSurvey - DB create error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+
+        // Step 2: Create table if it does not exist
+        String createTable = "CREATE TABLE IF NOT EXISTS " + DB_TABLE + " ("
+                + "id            INT          NOT NULL AUTO_INCREMENT, "
+                + "fullName      VARCHAR(100), "
+                + "email         VARCHAR(100) UNIQUE, "
+                + "phone         VARCHAR(20), "
+                + "age           INT, "
+                + "gender        VARCHAR(10), "
+                + "qualification VARCHAR(50), "
+                + "employment    VARCHAR(50), "
+                + "skills        VARCHAR(255), "
+                + "proficiency   INT, "
+                + "comments      TEXT, "
+                + "resume        VARCHAR(255), "
+                + "PRIMARY KEY (id))";
+
+        try (Connection conn = DriverManager.getConnection(SERVER_URL + DB_NAME, DB_USER, DB_PASS);
+             Statement stmt = conn.createStatement()) {
+
+            stmt.executeUpdate(createTable);
+            out.println("saveSurvey: table created/verified.");
+
+        } catch (Exception e) {
+            System.err.println("saveSurvey - table create error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+
+        // Step 3: Insert the survey record using PreparedStatement
+        String insertSQL = "INSERT INTO " + DB_TABLE
+                + " (fullName, email, phone, age, gender, qualification,"
+                + "  employment, skills, proficiency, comments, resume)"
+                + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection conn = DriverManager.getConnection(SERVER_URL + DB_NAME, DB_USER, DB_PASS);
+             PreparedStatement ps = conn.prepareStatement(insertSQL)) {
+
+            ps.setString(1,  this.fullname);
+            ps.setString(2,  this.email);
+            ps.setString(3,  this.phone);
+            ps.setInt   (4,  this.age);
+            ps.setString(5,  this.gender);
+            ps.setString(6,  this.qualification);
+            ps.setString(7,  this.employmentstatus);
+            ps.setString(8,  this.technicalskills);
+            ps.setInt   (9,  this.codingproficiency);
+            ps.setString(10, this.anycomments);
+            ps.setString(11, this.fileupload);
+
+            int rows = ps.executeUpdate();
+            out.println("saveSurvey: rows inserted = " + rows);
+            return rows > 0;
+
+        } catch (Exception e) {
+            System.err.println("saveSurvey - insert error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    
+    public boolean retrieveSurvey(String emailParam) {
+
+        PrintWriter out = new PrintWriter(System.out, true);
+
+        String selectSQL = "SELECT * FROM " + DB_TABLE + " WHERE email = ?";
+
+        try (Connection conn = DriverManager.getConnection(SERVER_URL + DB_NAME, DB_USER, DB_PASS);
+             PreparedStatement ps = conn.prepareStatement(selectSQL)) {
+
+            ps.setString(1, emailParam);   
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                  
+                    this.fullname          = rs.getString("fullName");
+                    this.email             = rs.getString("email");
+                    this.phone             = rs.getString("phone");
+                    this.age               = rs.getInt("age");
+                    this.gender            = rs.getString("gender");
+                    this.qualification     = rs.getString("qualification");
+                    this.employmentstatus  = rs.getString("employment");
+                    this.technicalskills   = rs.getString("skills");
+                    this.codingproficiency = rs.getInt("proficiency");
+                    this.anycomments       = rs.getString("comments");
+                    this.fileupload        = rs.getString("resume");
+
+                    out.println("retrieveSurvey: record found for " + emailParam);
+                    return true;
+                } else {
+                    out.println("retrieveSurvey: no record found for " + emailParam);
+                    return false;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("retrieveSurvey - SQL error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+ 
+    public boolean updateSurvey() throws ServletException, IOException {
+
+        PrintWriter out = new PrintWriter(System.out, true);
+
+        String updateSQL = "UPDATE " + DB_TABLE + " SET "
+                + "fullName = ?, phone = ?, age = ?, gender = ?, "
+                + "qualification = ?, employment = ?, skills = ?, "
+                + "proficiency = ?, comments = ?, resume = ? "
+                + "WHERE email = ?";    
+
+        try (Connection conn = DriverManager.getConnection(SERVER_URL + DB_NAME, DB_USER, DB_PASS);
+             PreparedStatement ps = conn.prepareStatement(updateSQL)) {
+
+            ps.setString(1,  this.fullname);
+            ps.setString(2,  this.phone);
+            ps.setInt   (3,  this.age);
+            ps.setString(4,  this.gender);
+            ps.setString(5,  this.qualification);
+            ps.setString(6,  this.employmentstatus);
+            ps.setString(7,  this.technicalskills);
+            ps.setInt   (8,  this.codingproficiency);
+            ps.setString(9,  this.anycomments);
+            ps.setString(10, this.fileupload);
+            ps.setString(11, this.email);   
+
+            int rows = ps.executeUpdate();
+            out.println("updateSurvey: rows updated = " + rows);
+            return rows > 0;
+
+        } catch (Exception e) {
+            System.err.println("updateSurvey - error: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        } 
+        
+    }
+    
+    public boolean updateCart() throws ServletException, IOException {
+        
+        PrintWriter out = new PrintWriter(System.out, true);
+
+    // Get or create session
+        HttpSession session = request.getSession(true);
+        
+        // Get cart from session (or create a new one)
+        List<CartItemList> cart = (List<CartItemList>) session.getAttribute("cart");
+        if (cart == null) {
+            cart = new ArrayList<>();
+            
+            session.setAttribute("cart", cart);
+        }
+        
+        // Get product details from request
+        String productId        = request.getParameter("product_id");
+        String productName      = request.getParameter("product_name");
+        String productPrice     = request.getParameter("product_price");
+        String productQuantity  = request.getParameter("product_quantity");
+
+               // Add item
+        cart.add(productId);
+        cart.add(productName);
+        cart.add(productPrice);
+//        cart.add(quantitycount);
+        cart.add(productQuantity);
+        
+        
+        // Redirect back to shop
+        response.sendRedirect("productlist.html");
+        
+        
+    
+    
+    }
+    
+}
