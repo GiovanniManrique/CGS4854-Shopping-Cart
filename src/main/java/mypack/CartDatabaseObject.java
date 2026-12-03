@@ -39,8 +39,8 @@ public class CartDatabaseObject {
     private static final String DB_TABLE_ORDER_ITEMS = "order_items";
     private static final String DB_TABLE_USERS = "users";
 
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "mysql";
+    private static final String DB_USER = System.getenv().getOrDefault("DB_USER", "root");
+    private static final String DB_PASS = System.getenv().getOrDefault("DB_PASS", "");
 
     public CartDatabaseObject() {}
 

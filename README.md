@@ -15,6 +15,6 @@ Java, Jakarta EE servlets and JSP, Maven (WAR packaging), MySQL through `mysql-c
 
 ## Run it
 
-1. Start a local MySQL server on port 3306 and set the user and password in `CartDatabaseObject.java` to match it.
+1. Start a local MySQL server on port 3306. Set the `DB_USER` and `DB_PASS` environment variables to its login (the user defaults to `root`).
 2. Open the folder in NetBeans (or any IDE with Maven support) and run it on a Jakarta EE server such as GlassFish or Payara.
 3. Open the deployed app's product page in a browser.
